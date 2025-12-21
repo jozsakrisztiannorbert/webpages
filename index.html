@@ -1,0 +1,1582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Accountability Engine</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,600;0,700;1,400&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #527a66;
+            --primary-text: #f9f8f6;
+            --secondary: #edebe9;
+            --secondary-text: #393e46;
+            --accent: #e8eeeb;
+            --accent-text: #3d5c4d;
+            --border: #d8d6d2;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        html {
+            scroll-behavior: smooth;
+            -webkit-text-size-adjust: 100%;
+        }
+        
+        body {
+            font-family: 'DM Sans', sans-serif;
+            color: var(--secondary-text);
+            line-height: 1.6;
+            background: white;
+            overflow-x: hidden;
+            font-size: 16px;
+            -webkit-font-smoothing: antialiased;
+        }
+        
+        h1, h2, h3, h4, .font-title {
+            font-family: 'Crimson Pro', serif;
+            font-weight: 600;
+            line-height: 1.2;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 1.5rem 1rem;
+            position: relative;
+        }
+        
+        #progressIndicator {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 0%;
+            height: 3px;
+            background: var(--primary);
+            z-index: 1000;
+            transition: width 0.3s ease;
+        }
+        
+        /* Mobile Navigation */
+        #mobileNavToggle {
+            display: none;
+            position: fixed;
+            top: 15px;
+            right: 15px;
+            width: 44px;
+            height: 44px;
+            background: var(--primary);
+            color: var(--primary-text);
+            border-radius: 50%;
+            z-index: 1001;
+            border: none;
+            cursor: pointer;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        
+        #mainNav {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(249, 248, 246, 0.98);
+            border-radius: 20px;
+            padding: 10px 15px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            z-index: 999;
+            opacity: 0;
+            transform: translateY(-20px);
+            transition: all 0.4s ease;
+            border: 1px solid var(--border);
+            backdrop-filter: blur(10px);
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 12px;
+        }
+        
+        .nav-link {
+            text-decoration: none;
+            color: var(--accent-text);
+            font-size: 0.85rem;
+            padding: 6px 10px;
+            border-radius: 12px;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+        
+        .nav-link:hover {
+            background: var(--accent);
+        }
+        
+        #scrollIndicator {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(249, 248, 246, 0.98);
+            border-radius: 20px;
+            padding: 8px 16px;
+            font-size: 0.8rem;
+            color: var(--accent-text);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            z-index: 998;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border: 1px solid var(--border);
+            cursor: pointer;
+            transition: all 0.3s;
+            backdrop-filter: blur(10px);
+        }
+        
+        #scrollIndicator:hover {
+            background: var(--accent);
+        }
+        
+        .content-section {
+            padding: 4rem 1rem;
+            border-top: 1px solid var(--border);
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.8s ease;
+        }
+        
+        .content-section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .interactive-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .interactive-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 30px rgba(0,0,0,0.06);
+        }
+        
+        .interactive-highlight {
+            background: var(--accent);
+            border: 2px solid var(--primary);
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            transition: all 0.3s ease;
+        }
+        
+        .interactive-highlight:hover {
+            box-shadow: 0 8px 25px rgba(82, 122, 102, 0.15);
+        }
+        
+        .flip-card {
+            width: 100%;
+            height: 240px;
+            perspective: 1000px;
+            cursor: pointer;
+            margin-bottom: 1.5rem;
+        }
+        
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transform-style: preserve-3d;
+            transition: transform 0.8s;
+        }
+        
+        .flip-card:hover .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+        
+        .flip-card-front, .flip-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 1.5rem;
+        }
+        
+        .flip-card-front {
+            background: white;
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+        }
+        
+        .flip-card-back {
+            background: var(--primary);
+            color: var(--primary-text);
+            transform: rotateY(180deg);
+        }
+        
+        .btn-primary {
+            background: var(--primary);
+            color: var(--primary-text);
+            border: none;
+            padding: 14px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 1rem;
+            font-family: 'DM Sans', sans-serif;
+            width: 100%;
+            max-width: 300px;
+        }
+        
+        .btn-primary:hover {
+            background: #3d5c4d;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(82, 122, 102, 0.3);
+        }
+        
+        .btn-secondary {
+            background: transparent;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+            padding: 14px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 1rem;
+            font-family: 'DM Sans', sans-serif;
+            width: 100%;
+            max-width: 300px;
+        }
+        
+        .btn-secondary:hover {
+            background: var(--accent);
+            transform: translateY(-2px);
+        }
+        
+        .btn-accent {
+            background: var(--accent-text);
+            color: white;
+            border: none;
+            padding: 14px 30px;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 1.1rem;
+            font-family: 'DM Sans', sans-serif;
+            width: 100%;
+            max-width: 300px;
+        }
+        
+        .btn-accent:hover {
+            background: #527a66;
+            transform: translateY(-2px);
+        }
+        
+        h1 {
+            font-size: 2.2rem;
+            margin-bottom: 1rem;
+            line-height: 1.1;
+        }
+        
+        h2 {
+            font-size: 1.8rem;
+            margin-bottom: 1.5rem;
+            line-height: 1.2;
+        }
+        
+        h3 {
+            font-size: 1.4rem;
+            margin-bottom: 1rem;
+            line-height: 1.3;
+        }
+        
+        ul {
+            padding-left: 1.25rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        li {
+            margin-bottom: 0.5rem;
+            line-height: 1.5;
+        }
+        
+        p {
+            margin-bottom: 1rem;
+            line-height: 1.6;
+        }
+        
+        .promise-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+            margin: 2rem 0;
+        }
+        
+        .promise-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.25rem;
+            transition: all 0.3s ease;
+        }
+        
+        .promise-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.04);
+            border-color: var(--primary);
+        }
+        
+        .for-container {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+        
+        .for-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .for-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 30px rgba(0,0,0,0.06);
+        }
+        
+        .three-column-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+        
+        .column-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        
+        .column-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.06);
+        }
+        
+        /* Fading text effect */
+        .fading-text {
+            font-family: 'Crimson Pro', serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            line-height: 1.2;
+            margin: 2rem 0;
+            text-align: center;
+        }
+        
+        .fading-line {
+            display: block;
+            opacity: 0;
+            animation: fadeInLine 1.2s ease forwards;
+            margin-bottom: 0.5rem;
+        }
+        
+        .fading-line:nth-child(1) {
+            color: #527a66; /* Primary color - full opacity */
+            animation-delay: 0.2s;
+        }
+        
+        .fading-line:nth-child(2) {
+            color: rgba(82, 122, 102, 0.85);
+            animation-delay: 0.4s;
+        }
+        
+        .fading-line:nth-child(3) {
+            color: rgba(82, 122, 102, 0.7);
+            animation-delay: 0.6s;
+        }
+        
+        .fading-line:nth-child(4) {
+            color: rgba(82, 122, 102, 0.55);
+            animation-delay: 0.8s;
+        }
+        
+        @keyframes fadeInLine {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* Back to top button */
+        #backToTop {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            width: 50px;
+            height: 50px;
+            background: var(--primary);
+            color: var(--primary-text);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 997;
+            opacity: 0;
+            transform: translateY(20px);
+            box-shadow: 0 4px 12px rgba(82, 122, 102, 0.3);
+            border: 2px solid var(--primary);
+        }
+        
+        #backToTop.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        #backToTop:hover {
+            background: #3d5c4d;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(82, 122, 102, 0.4);
+        }
+        
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {transform: translateY(0);}
+            40% {transform: translateY(-5px);}
+            60% {transform: translateY(-3px);}
+        }
+        
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Mobile-specific styles */
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            h2 {
+                font-size: 1.6rem;
+            }
+            
+            h3 {
+                font-size: 1.3rem;
+            }
+            
+            .fading-text {
+                font-size: 1.5rem;
+            }
+            
+            /* Mobile Navigation Toggle */
+            #mobileNavToggle {
+                display: flex;
+            }
+            
+            #mainNav {
+                position: fixed;
+                top: 0;
+                right: -100%;
+                width: 85%;
+                max-width: 300px;
+                height: 100vh;
+                border-radius: 0;
+                padding: 80px 20px 20px;
+                transform: none;
+                transition: right 0.3s ease;
+                box-shadow: -5px 0 25px rgba(0,0,0,0.1);
+                border: none;
+                border-left: 1px solid var(--border);
+            }
+            
+            #mainNav.active {
+                right: 0;
+                opacity: 1;
+                transform: none;
+            }
+            
+            .nav-links {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .nav-link {
+                font-size: 1rem;
+                padding: 12px 16px;
+                border-radius: 10px;
+                text-align: center;
+            }
+            
+            .content-section {
+                padding: 3rem 1rem;
+            }
+            
+            .flip-card {
+                height: 220px;
+            }
+            
+            .interactive-card,
+            .for-card,
+            .column-card,
+            .promise-card {
+                padding: 1.25rem;
+            }
+            
+            .interactive-highlight {
+                padding: 1.25rem;
+            }
+            
+            .btn-primary,
+            .btn-secondary,
+            .btn-accent {
+                padding: 14px 20px;
+                font-size: 1rem;
+                width: 100%;
+            }
+            
+            #backToTop {
+                bottom: 15px;
+                left: 15px;
+                width: 45px;
+                height: 45px;
+            }
+            
+            #scrollIndicator {
+                bottom: 15px;
+                padding: 6px 12px;
+                font-size: 0.75rem;
+            }
+            
+            /* Improve touch targets */
+            button, 
+            .nav-link, 
+            .interactive-card, 
+            .promise-card,
+            .for-card,
+            .column-card {
+                min-height: 44px; /* Minimum touch target size */
+            }
+            
+            /* Better text wrapping */
+            .text-content {
+                hyphens: auto;
+                word-wrap: break-word;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            h2 {
+                font-size: 1.4rem;
+            }
+            
+            h3 {
+                font-size: 1.2rem;
+            }
+            
+            .fading-text {
+                font-size: 1.3rem;
+            }
+            
+            body {
+                font-size: 15px;
+            }
+            
+            .container {
+                padding: 0.75rem;
+            }
+            
+            .content-section {
+                padding: 2.5rem 0.75rem;
+            }
+            
+            .flip-card {
+                height: 200px;
+            }
+            
+            .flip-card-front, 
+            .flip-card-back {
+                padding: 1rem;
+            }
+            
+            .flip-card-front div:first-child,
+            .flip-card-back div:first-child {
+                font-size: 1.5rem;
+            }
+            
+            .flip-card-front div:nth-child(2),
+            .flip-card-back div:nth-child(2) {
+                font-size: 1rem;
+            }
+        }
+        
+        /* Prevent horizontal scrolling */
+        .no-scroll {
+            overflow: hidden;
+        }
+    </style>
+</head>
+<body>
+    <!-- Progress Indicator -->
+    <div id="progressIndicator"></div>
+    
+    <!-- Mobile Navigation Toggle -->
+    <button id="mobileNavToggle" aria-label="Toggle navigation">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M3 12H21M3 6H21M3 18H21" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+    </button>
+    
+    <!-- Fixed Navigation -->
+    <nav id="mainNav">
+        <div class="nav-links">
+            <a href="#problem" class="nav-link">Problem</a>
+            <a href="#community" class="nav-link">Community</a>
+            <a href="#promises" class="nav-link">Promises</a>
+            <a href="#for" class="nav-link">For/Not</a>
+            <a href="#commitment" class="nav-link">Commitment</a>
+            <a href="#apply" class="nav-link" style="color: var(--primary-text); font-weight: 600; background: var(--primary);">Apply →</a>
+        </div>
+    </nav>
+    
+    <!-- Scroll Down Indicator -->
+    <div id="scrollIndicator">
+        <span>Continue Reading</span>
+        <div style="animation: bounce 2s infinite;">↓</div>
+    </div>
+    
+    <!-- Back to Top Button -->
+    <div id="backToTop">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 4L12 20M12 4L6 10M12 4L18 10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+    </div>
+    
+    <div class="container">
+        <!-- Hero Section -->
+        <section id="hero" style="min-height: 90vh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 2rem 0; position: relative;">
+            <div style="max-width: 700px; margin: 0 auto; width: 100%;">
+                <h1 style="color: var(--primary); margin-bottom: 0.5rem; padding: 0 0.5rem;">The Accountability Engine</h1>
+                <div style="font-size: 1.1rem; color: var(--accent-text); max-width: 600px; margin: 0 auto 2rem; font-weight: 300; font-family: 'DM Sans', sans-serif; padding: 0 1rem;">
+                    A structured environment for execution, not inspiration
+                </div>
+                
+                <!-- Fading Text Effect -->
+                <div class="fading-text">
+                    <span class="fading-line">I don't lack ideas or knowledge.</span>
+                    <span class="fading-line">I lack focus, accountability, and an</span>
+                    <span class="fading-line">environment that reinforces</span>
+                    <span class="fading-line">execution.</span>
+                </div>
+                
+                <div style="background: var(--secondary); border-left: 4px solid var(--primary); padding: 1.5rem; margin: 2rem 0; border-radius: 0 8px 8px 0; text-align: left; transition: transform 0.3s ease, box-shadow 0.3s ease;" 
+                     id="hero-card">
+                    <p style="margin-bottom: 1rem; font-size: 1.05rem; color: var(--secondary-text);">
+                        If you keep starting things with energy but struggle to show up consistently week after week, this is probably familiar.
+                    </p>
+                    <ul style="margin-bottom: 0; font-size: 1.05rem; color: var(--secondary-text);">
+                        <li>I work mostly alone.</li>
+                        <li>I consume a lot of content.</li>
+                        <li>I know what to do — but momentum keeps breaking.</li>
+                    </ul>
+                    <p style="margin-top: 1.5rem; font-weight: 700; color: var(--primary); font-size: 1.05rem; font-family: 'DM Sans', sans-serif;">
+                        This page is not here to motivate you. It's here to help you decide whether a structured accountability environment is what you actually need.
+                    </p>
+                </div>
+                
+                <div style="margin-top: 2.5rem; display: flex; flex-direction: column; gap: 12px; justify-content: center; align-items: center;">
+                    <button id="btn-problem" class="btn-primary">Understand the Problem →</button>
+                    <button id="btn-apply-jump" class="btn-secondary">Skip to Application</button>
+                </div>
+            </div>
+        </section>
+        
+        <!-- The Real Problem -->
+        <section id="problem" class="content-section">
+            <h2 style="color: var(--primary); padding: 0 0.5rem;">The Real Problem</h2>
+            <p style="font-size: 1.05rem; margin-bottom: 1.5rem; color: var(--secondary-text); padding: 0 0.5rem;">
+                Most people assume their problem is:
+            </p>
+            
+            <div style="display: flex; flex-direction: column; gap: 1.5rem; margin: 2rem 0;">
+                <div class="flip-card">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front">
+                            <div style="font-size: 1.5rem; font-weight: 800; color: var(--accent-text); margin-bottom: 1rem; font-family: 'Crimson Pro', serif;">The Assumption</div>
+                            <div style="font-size: 1.1rem; line-height: 1.5; color: var(--secondary-text);">
+                                <div>Not enough knowledge</div>
+                                <div>Not enough ideas</div>
+                                <div>Not enough motivation</div>
+                            </div>
+                            <div style="margin-top: 1rem; font-size: 0.85rem; color: var(--accent-text);">(Tap to reveal reality)</div>
+                        </div>
+                        <div class="flip-card-back">
+                            <div style="font-size: 1.5rem; font-weight: 800; color: var(--primary-text); margin-bottom: 1rem; font-family: 'Crimson Pro', serif;">The Reality</div>
+                            <div style="font-size: 1.1rem; line-height: 1.5;">
+                                <div>Absence of structure</div>
+                                <div>Absence of social context</div>
+                                <div>Execution isn't the default</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div style="width: 100%; background: var(--secondary); padding: 1.5rem; border-radius: 12px; display: flex; flex-direction: column; justify-content: center;">
+                    <div style="font-size: 1.1rem; margin-bottom: 1.5rem; line-height: 1.5; color: var(--secondary-text);">
+                        When no one sees your progress, nothing pulls you back on track during bad weeks. When there are no standards, inconsistency becomes invisible.
+                    </div>
+                    <div style="font-weight: 700; font-size: 1.2rem; color: var(--primary); border-left: 3px solid var(--primary); padding-left: 1rem; font-family: 'DM Sans', sans-serif;">
+                        This community exists to change that, not to inspire you.
+                    </div>
+                </div>
+            </div>
+            
+            <div style="text-align: center; margin-top: 2.5rem; padding: 0 0.5rem;">
+                <button id="btn-community" class="btn-secondary" style="display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0 auto;">
+                    <span>Continue to Community Structure</span>
+                    <span>→</span>
+                </button>
+            </div>
+        </section>
+        
+        <!-- Community Structure -->
+        <section id="community" class="content-section">
+            <h2 style="text-align: center; margin-bottom: 2.5rem; color: var(--primary); padding: 0 0.5rem;">Community Structure</h2>
+            
+            <div style="display: flex; flex-direction: column; gap: 1.5rem; margin-bottom: 2.5rem;">
+                <div class="interactive-card" id="community-yes-card">
+                    <div style="position: absolute; top: 0; left: 0; width: 100%; height: 5px; background: var(--primary);"></div>
+                    <div style="display: flex; align-items: center; margin-bottom: 1.25rem;">
+                        <div style="background: var(--primary); color: var(--primary-text); width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-right: 1rem; flex-shrink: 0; font-weight: 700;">✓</div>
+                        <h3 style="margin: 0; color: var(--primary); font-size: 1.3rem;">What This Community Is</h3>
+                    </div>
+                    <p style="font-size: 1.05rem; color: var(--secondary-text); margin-bottom: 1rem;">
+                        A small, structured accountability community for people who are already building something but struggle to maintain weekly momentum.
+                    </p>
+                    <ul style="font-size: 1.05rem; margin-top: 1.25rem; color: var(--secondary-text);">
+                        <li style="margin-bottom: 0.5rem;">A fixed weekly rhythm</li>
+                        <li style="margin-bottom: 0.5rem;">Visible progress reporting</li>
+                        <li style="margin-bottom: 0.5rem;">Execution artifacts (not talk)</li>
+                        <li>Clear rules and expectations</li>
+                    </ul>
+                    <div style="margin-top: 1.5rem; padding: 1rem; background: var(--accent); border-radius: 8px; font-style: italic; color: var(--accent-text);">
+                        Members work on their own projects, but not in isolation.
+                    </div>
+                </div>
+                
+                <div class="interactive-card" id="community-no-card">
+                    <div style="position: absolute; top: 0; left: 0; width: 100%; height: 5px; background: var(--accent-text);"></div>
+                    <div style="display: flex; align-items: center; margin-bottom: 1.25rem;">
+                        <div style="background: var(--accent-text); color: white; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-right: 1rem; flex-shrink: 0; font-weight: 700;">✗</div>
+                        <h3 style="margin: 0; color: var(--primary); font-size: 1.3rem;">What This Community Is Not</h3>
+                    </div>
+                    <p style="font-size: 1.05rem; color: var(--secondary-text); margin-bottom: 1rem;">
+                        This community does not offer:
+                    </p>
+                    <ul style="font-size: 1.05rem; margin-top: 1.25rem; color: var(--secondary-text);">
+                        <li style="margin-bottom: 0.5rem;">Motivation or hype</li>
+                        <li style="margin-bottom: 0.5rem;">Ready-made business ideas</li>
+                        <li style="margin-bottom: 0.5rem;">Passive income promises</li>
+                        <li style="margin-bottom: 0.5rem;">Fast results</li>
+                        <li>Coaching on demand</li>
+                    </ul>
+                    <div style="margin-top: 1.5rem; padding: 1rem; background: var(--secondary); border-radius: 8px; font-style: italic; color: var(--secondary-text);">
+                        If you're looking for inspiration, shortcuts, or someone to push you emotionally, this will feel uncomfortable. That is intentional.
+                    </div>
+                </div>
+            </div>
+            
+            <div style="text-align: center; margin-top: 2.5rem;">
+                <button id="btn-promises" class="btn-primary" style="display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0 auto;">
+                    <span>See What We Promise</span>
+                    <span>→</span>
+                </button>
+            </div>
+        </section>
+        
+        <!-- What We Promise -->
+        <section id="promises" class="content-section">
+            <h2 style="text-align: center; margin-bottom: 1.5rem; color: var(--primary); padding: 0 0.5rem;">What We Promise (Behavioral, Not Outcomes)</h2>
+            
+            <div style="text-align: center; max-width: 700px; margin: 0 auto 2.5rem; padding: 0 0.5rem;">
+                <p style="font-size: 1.1rem; color: var(--secondary-text);">
+                    Over six months, the community provides behavioral support — not outcome guarantees.
+                </p>
+                <p style="font-weight: 600; margin-top: 1rem; font-size: 1.05rem; color: var(--primary); font-family: 'DM Sans', sans-serif;">
+                    What you build is your responsibility. Whether you show up consistently is the point.
+                </p>
+            </div>
+            
+            <div class="promise-grid">
+                <div class="promise-card">
+                    <div style="display: flex; align-items: center; margin-bottom: 1rem;">
+                        <div style="background: var(--primary); color: var(--primary-text); width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-right: 0.75rem; flex-shrink: 0; font-weight: 700;">✓</div>
+                        <h4 style="margin: 0; color: var(--primary); font-size: 1.2rem;">Structured Environment</h4>
+                    </div>
+                    <p style="color: var(--secondary-text);">A predictable, rules-based system that eliminates decision fatigue and creates execution defaults.</p>
+                </div>
+                
+                <div class="promise-card">
+                    <div style="display: flex; align-items: center; margin-bottom: 1rem;">
+                        <div style="background: var(--primary); color: var(--primary-text); width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-right: 0.75rem; flex-shrink: 0; font-weight: 700;">✓</div>
+                        <h4 style="margin: 0; color: var(--primary); font-size: 1.2rem;">Weekly Rhythm</h4>
+                    </div>
+                    <p style="color: var(--secondary-text);">Fixed cadence for showing up, reporting, and peer review that builds momentum over time.</p>
+                </div>
+                
+                <div class="promise-card">
+                    <div style="display: flex; align-items: center; margin-bottom: 1rem;">
+                        <div style="background: var(--primary); color: var(--primary-text); width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-right: 0.75rem; flex-shrink: 0; font-weight: 700;">✓</div>
+                        <h4 style="margin: 0; color: var(--primary); font-size: 1.2rem;">Grounded Feedback</h4>
+                    </div>
+                    <p style="color: var(--secondary-text);">Honest, direct input from peers who understand your work and constraints, not cheerleading.</p>
+                </div>
+                
+                <div class="promise-card">
+                    <div style="display: flex; align-items: center; margin-bottom: 1rem;">
+                        <div style="background: var(--primary); color: var(--primary-text); width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-right: 0.75rem; flex-shrink: 0; font-weight: 700;">✓</div>
+                        <h4 style="margin: 0; color: var(--primary); font-size: 1.2rem;">Clear Standards</h4>
+                    </div>
+                    <p style="color: var(--secondary-text);">Transparent expectations for what "showing up" means, eliminating ambiguity and excuse-making.</p>
+                </div>
+                
+                <div class="promise-card">
+                    <div style="display: flex; align-items: center; margin-bottom: 1rem;">
+                        <div style="background: var(--primary); color: var(--primary-text); width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-right: 0.75rem; flex-shrink: 0; font-weight: 700;">✓</div>
+                        <h4 style="margin: 0; color: var(--primary); font-size: 1.2rem;">Noise-Reduced Space</h4>
+                    </div>
+                    <p style="color: var(--secondary-text);">Focused environment that prioritizes progress over consumption, execution over discussion.</p>
+                </div>
+            </div>
+            
+            <div style="background: var(--secondary); padding: 1.5rem; border-radius: 12px; margin-top: 2.5rem; border-left: 4px solid var(--primary);">
+                <p style="font-weight: 700; font-size: 1.05rem; margin: 0; color: var(--primary); font-family: 'DM Sans', sans-serif;">
+                    We make behavioral promises, not outcome guarantees. Showing up consistently is the measure of success.
+                </p>
+            </div>
+            
+            <div style="text-align: center; margin-top: 2.5rem;">
+                <button id="btn-for" class="btn-secondary" style="display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0 auto;">
+                    <span>See If This Is For You</span>
+                    <span>→</span>
+                </button>
+            </div>
+        </section>
+        
+        <!-- Who This Is For / Not For -->
+        <section id="for" class="content-section">
+            <h2 style="text-align: center; margin-bottom: 2.5rem; color: var(--primary); padding: 0 0.5rem;">Who This Is For (And Not For)</h2>
+            
+            <div class="for-container">
+                <div class="for-card">
+                    <div style="position: absolute; top: 0; left: 0; width: 100%; height: 5px; background: var(--primary);"></div>
+                    <h3 style="color: var(--primary); margin-top: 0; margin-bottom: 1.25rem; font-size: 1.3rem;">Who This Is For</h3>
+                    <p style="margin-bottom: 1.25rem; font-size: 1.05rem; color: var(--secondary-text);">This community is for you if:</p>
+                    <ul style="margin-bottom: 1.25rem; font-size: 1.05rem; color: var(--secondary-text);">
+                        <li>You've already started a project</li>
+                        <li>You know inconsistency is your bottleneck</li>
+                        <li>You're willing to be seen when progress is messy</li>
+                        <li>You can show up even when motivation drops</li>
+                        <li>You're open to structure and clear rules</li>
+                    </ul>
+                    <div style="background: var(--accent); padding: 1.25rem; border-radius: 8px; margin-top: 1rem;">
+                        <p style="font-weight: 700; color: var(--primary); margin: 0; font-size: 1.05rem; font-family: 'DM Sans', sans-serif;">
+                            You don't need to be confident. You do need to be honest.
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="for-card">
+                    <div style="position: absolute; top: 0; left: 0; width: 100%; height: 5px; background: var(--accent-text);"></div>
+                    <h3 style="color: var(--accent-text); margin-top: 0; margin-bottom: 1.25rem; font-size: 1.3rem;">Who This Is Not For</h3>
+                    <p style="margin-bottom: 1.25rem; font-size: 1.05rem; color: var(--secondary-text);">This is not for:</p>
+                    <ul style="margin-bottom: 1.25rem; font-size: 1.05rem; color: var(--secondary-text);">
+                        <li>People who blame time, algorithms, or others</li>
+                        <li>People "just checking it out"</li>
+                        <li>Heavy content consumers who don't execute</li>
+                        <li>Anyone expecting motivation, ideas, or results to be provided</li>
+                    </ul>
+                    <div style="background: var(--secondary); padding: 1.25rem; border-radius: 8px; margin-top: 1rem;">
+                        <p style="font-weight: 700; color: var(--accent-text); margin: 0; font-size: 1.05rem; font-family: 'DM Sans', sans-serif;">
+                            If you avoid accountability or resist feedback, this will not be a good fit.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+            <div style="text-align: center; margin-top: 2.5rem;">
+                <button id="btn-founder" class="btn-primary" style="display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0 auto;">
+                    <span>Learn About the Founder's Role</span>
+                    <span>→</span>
+                </button>
+            </div>
+        </section>
+        
+        <!-- Founder's Role -->
+        <section id="founder" class="content-section">
+            <h2 style="text-align: center; margin-bottom: 2.5rem; color: var(--primary); padding: 0 0.5rem;">The Founder's Role In This Community</h2>
+            
+            <div style="max-width: 700px; margin: 0 auto;">
+                <div style="text-align: center; margin-bottom: 2.5rem; padding: 0 0.5rem;">
+                    <p style="font-size: 1.1rem; color: var(--secondary-text);">
+                        I am the operator of the accountability system, not a traditional community leader.
+                    </p>
+                </div>
+                
+                <div style="display: flex; flex-direction: column; gap: 1.5rem; margin-bottom: 2.5rem;">
+                    <div class="interactive-card">
+                        <div style="position: absolute; top: 0; left: 0; width: 100%; height: 5px; background: var(--primary);"></div>
+                        <h3 style="color: var(--primary); margin-top: 0; margin-bottom: 1.25rem; font-size: 1.3rem;">I Am:</h3>
+                        <ul style="margin-bottom: 1.25rem; font-size: 1.05rem; color: var(--secondary-text);">
+                            <li>The enforcer of structure and rules</li>
+                            <li>The operator of the accountability system</li>
+                            <li>A data-driven feedback provider</li>
+                            <li>A participant inside the system</li>
+                        </ul>
+                        <div style="background: var(--accent); padding: 1rem; border-radius: 8px; font-style: italic; color: var(--accent-text);">
+                            I participate inside the system, but I am not the center of it.
+                        </div>
+                    </div>
+                    
+                    <div class="interactive-card">
+                        <div style="position: absolute; top: 0; left: 0; width: 100%; height: 5px; background: var(--accent-text);"></div>
+                        <h3 style="color: var(--accent-text); margin-top: 0; margin-bottom: 1.25rem; font-size: 1.3rem;">I Am Not:</h3>
+                        <ul style="margin-bottom: 1.25rem; font-size: 1.05rem; color: var(--secondary-text);">
+                            <li>A motivator or hype person</li>
+                            <li>A coach on demand</li>
+                            <li>An idea generator</li>
+                            <li>An emotional support layer</li>
+                        </ul>
+                        <div style="background: var(--secondary); padding: 1rem; border-radius: 8px; font-style: italic; color: var(--secondary-text);">
+                            The system does the work. I protect it.
+                        </div>
+                    </div>
+                </div>
+                
+                <div style="text-align: center; margin-top: 2.5rem;">
+                    <button id="btn-feel" class="btn-secondary" style="display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0 auto;">
+                        <span>What It Feels Like Inside</span>
+                        <span>→</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+        
+        <!-- What It Feels Like Inside -->
+        <section id="feel" class="content-section">
+            <h2 style="text-align: center; margin-bottom: 1.5rem; color: var(--primary); padding: 0 0.5rem;">What It Feels Like Inside</h2>
+            
+            <div style="max-width: 700px; margin: 0 auto;">
+                <div style="text-align: center; margin-bottom: 2.5rem; padding: 0 0.5rem;">
+                    <p style="font-size: 1.2rem; font-style: italic; color: var(--secondary-text); line-height: 1.6; font-family: 'Crimson Pro', serif;">
+                        "This is a calm, focused environment built for people who are trying to build something alongside real life."
+                    </p>
+                </div>
+                
+                <!-- Three Column Grid -->
+                <div class="three-column-grid">
+                    <div class="column-card">
+                        <h4 style="color: var(--primary); margin-bottom: 0.75rem; font-size: 1.2rem; font-family: 'Crimson Pro', serif;">The Pace</h4>
+                        <p style="color: var(--secondary-text);">Steady, not intense. Built for sustainability over six months, not bursts of enthusiasm.</p>
+                    </div>
+                    
+                    <div class="column-card">
+                        <h4 style="color: var(--primary); margin-bottom: 0.75rem; font-size: 1.2rem; font-family: 'Crimson Pro', serif;">The Tone</h4>
+                        <p style="color: var(--secondary-text);">Kind, not permissive. Supportive but with clear boundaries and expectations.</p>
+                    </div>
+                    
+                    <div class="column-card">
+                        <h4 style="color: var(--primary); margin-bottom: 0.75rem; font-size: 1.2rem; font-family: 'Crimson Pro', serif;">What Matters</h4>
+                        <p style="color: var(--secondary-text);">Progress more than performance. Showing up imperfectly beats not showing up perfectly.</p>
+                    </div>
+                </div>
+                
+                <div style="background: white; border: 2px solid var(--border); border-radius: 16px; padding: 1.5rem; margin-bottom: 2.5rem; position: relative; overflow: hidden;">
+                    <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(45deg, transparent 40%, rgba(237, 235, 233, 0.1) 50%, transparent 60%);"></div>
+                    
+                    <div style="position: relative; z-index: 2;">
+                        <p style="font-size: 1.05rem; margin-bottom: 1.25rem; line-height: 1.6; color: var(--secondary-text);">
+                            People show up with unfinished work, honest updates, imperfect weeks. Accountability here isn't about pressure or comparison.
+                        </p>
+                        
+                        <p style="font-size: 1.05rem; margin-bottom: 1.25rem; line-height: 1.6; color: var(--secondary-text);">
+                            It's about being seen, staying in motion, and not disappearing when things get messy.
+                        </p>
+                        
+                        <div style="background: var(--secondary); padding: 1.25rem; border-radius: 8px; margin-top: 1.5rem; border-left: 4px solid var(--primary);">
+                            <p style="font-weight: 700; color: var(--primary); margin: 0; font-size: 1.05rem; font-family: 'DM Sans', sans-serif;">
+                                You won't be pushed or hyped. You won't be rescued either. You'll be supported by people who understand your constraints — and expected to keep showing up.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div style="text-align: center; margin-top: 2.5rem;">
+                    <button id="btn-commitment" class="btn-primary" style="display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0 auto;">
+                        <span>Understand the Commitment</span>
+                        <span>→</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Commitment Section -->
+        <section id="commitment" class="content-section">
+            <h2 style="text-align: center; margin-bottom: 2.5rem; color: var(--primary); padding: 0 0.5rem;">Commitment & Risk</h2>
+            
+            <div style="max-width: 700px; margin: 0 auto 2.5rem;">
+                <div style="font-size: 1.1rem; text-align: center; margin-bottom: 2rem; color: var(--secondary-text); line-height: 1.6; padding: 0 0.5rem;">
+                    This section details what's required. Read it carefully if you're considering application.
+                </div>
+                
+                <div class="interactive-highlight" id="commitment-highlight">
+                    <h3 style="color: var(--accent-text); margin-top: 0; font-size: 1.3rem; display: flex; align-items: center; gap: 10px; margin-bottom: 1.5rem;">
+                        <span style="background: var(--accent-text); color: white; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1rem;">!</span>
+                        Requirements
+                    </h3>
+                    
+                    <div style="display: flex; flex-direction: column; gap: 1.25rem; margin: 1.5rem 0;">
+                        <div style="background: white; padding: 1.25rem; border-radius: 8px; border: 1px solid var(--primary); text-align: center;">
+                            <div style="font-size: 1.8rem; font-weight: 800; color: var(--accent-text); margin-bottom: 0.5rem;">~4</div>
+                            <div style="font-weight: 600; margin-bottom: 0.5rem; color: var(--primary);">hours per week</div>
+                            <div style="font-size: 0.9rem; color: var(--secondary-text);">Including reporting and peer review</div>
+                        </div>
+                        <div style="background: white; padding: 1.25rem; border-radius: 8px; border: 1px solid var(--primary); text-align: center;">
+                            <div style="font-size: 1.8rem; font-weight: 800; color: var(--accent-text); margin-bottom: 0.5rem;">6</div>
+                            <div style="font-weight: 600; margin-bottom: 0.5rem; color: var(--primary);">month commitment</div>
+                            <div style="font-size: 0.9rem; color: var(--secondary-text);">No month-to-month option</div>
+                        </div>
+                        <div style="background: white; padding: 1.25rem; border-radius: 8px; border: 1px solid var(--primary); text-align: center;">
+                            <div style="font-size: 1.8rem; font-weight: 800; color: var(--accent-text); margin-bottom: 0.5rem;">100%</div>
+                            <div style="font-weight: 600; margin-bottom: 0.5rem; color: var(--primary);">visibility</div>
+                            <div style="font-size: 0.9rem; color: var(--secondary-text);">Progress and inconsistency are visible</div>
+                        </div>
+                    </div>
+                    
+                    <h3 style="color: var(--accent-text); font-size: 1.3rem; margin-top: 2rem; margin-bottom: 1rem;">What You Accept By Applying</h3>
+                    <ul style="font-size: 1.05rem; line-height: 1.5; color: var(--secondary-text);">
+                        <li>Visibility of inconsistency</li>
+                        <li>Being held to your own words</li>
+                        <li>Losing excuse-making space</li>
+                        <li>Consequences for not showing up</li>
+                    </ul>
+                    
+                    <div style="margin-top: 1.5rem; padding: 1.25rem; background: white; border-radius: 8px; border-left: 4px solid var(--accent-text);">
+                        <p style="font-weight: 700; color: var(--accent-text); margin: 0; font-size: 1.05rem; font-family: 'DM Sans', sans-serif;">
+                            This is not punitive. It's how accountability works.
+                        </p>
+                    </div>
+                </div>
+                
+                <div style="text-align: center; margin-top: 2.5rem;">
+                    <button id="btn-selection" class="btn-accent">Ready to Apply?</button>
+                    <p style="margin-top: 1rem; font-size: 0.9rem; color: var(--secondary-text);">Or continue reading about the selection process below</p>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Selection Process -->
+        <section id="selection" class="content-section">
+            <h2 style="text-align: center; margin-bottom: 2.5rem; color: var(--primary); padding: 0 0.5rem;">How Selection Works</h2>
+            
+            <div style="max-width: 700px; margin: 0 auto;">
+                <div style="display: flex; align-items: flex-start; margin: 2rem 0; padding: 1.25rem; border-radius: 12px; transition: all 0.3s;" 
+                     id="selection-step1">
+                    <div style="background: var(--primary); color: var(--primary-text); width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-right: 1.25rem; flex-shrink: 0; font-weight: 800; font-size: 1.1rem;">1</div>
+                    <div>
+                        <div style="font-weight: 700; margin-bottom: 0.5rem; font-size: 1.1rem; color: var(--primary);">Applying does not mean you are joining.</div>
+                        <div style="font-size: 1.05rem; color: var(--secondary-text);">All applications are reviewed against clear criteria: ownership, accountability tolerance, willingness to be evaluated.</div>
+                    </div>
+                </div>
+                
+                <div style="display: flex; align-items: flex-start; margin: 2rem 0; padding: 1.25rem; border-radius: 12px; transition: all 0.3s;"
+                     id="selection-step2">
+                    <div style="background: var(--primary); color: var(--primary-text); width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-right: 1.25rem; flex-shrink: 0; font-weight: 800; font-size: 1.1rem;">2</div>
+                    <div>
+                        <div style="font-weight: 700; margin-bottom: 0.5rem; font-size: 1.1rem; color: var(--primary);">You may be accepted or rejected.</div>
+                        <div style="font-size: 1.05rem; color: var(--secondary-text);">You will receive direct feedback either way. Rejection is not personal. It is about fit and group integrity.</div>
+                    </div>
+                </div>
+                
+                <div style="text-align: center; margin-top: 3rem;">
+                    <div style="font-size: 1.2rem; font-weight: 300; color: var(--secondary-text); margin-bottom: 2rem; max-width: 600px; margin-left: auto; margin-right: auto; font-family: 'Crimson Pro', serif; padding: 0 0.5rem;">
+                        "If you're still reading, you're likely the type of person we're looking for."
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Final Application Section -->
+        <section id="apply" class="content-section">
+            <div style="max-width: 700px; margin: 0 auto; text-align: center;">
+                <h2 style="font-size: 2rem; margin-top: 0; margin-bottom: 1.5rem; color: var(--primary); padding: 0 0.5rem;">The Smallest Honest "Yes"</h2>
+                
+                <div style="font-size: 1.1rem; color: var(--secondary-text); margin-bottom: 2rem; line-height: 1.6; padding: 0 0.5rem;">
+                    By applying, you are not joining the community. You are agreeing to a short, honest self-assessment, having your answers reviewed against clear criteria, and receiving direct feedback whether accepted or not.
+                </div>
+                
+                <div style="background: var(--primary); color: var(--primary-text); padding: 1.5rem; border-radius: 16px; margin-bottom: 2.5rem; position: relative; overflow: hidden;">
+                    <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(45deg, transparent 30%, rgba(249, 248, 246, 0.1) 50%, transparent 70%);"></div>
+                    <div style="position: relative; z-index: 2;">
+                        <div style="font-size: 1.3rem; font-weight: 700; margin-bottom: 1.5rem; color: var(--primary-text); font-family: 'Crimson Pro', serif; padding: 0 0.5rem;">
+                            This form is for people who are ready for honesty.
+                        </div>
+                        
+                        <div style="display: flex; flex-direction: column; gap: 1.25rem; justify-content: center; margin: 2rem 0;">
+                            <div style="background: rgba(249, 248, 246, 0.15); padding: 1.25rem; border-radius: 8px; backdrop-filter: blur(10px);">
+                                <div style="font-size: 0.85rem; color: rgba(249, 248, 246, 0.8); margin-bottom: 0.5rem;">TIME REQUIRED</div>
+                                <div style="font-weight: 700; font-size: 1.2rem;">10-15 minutes</div>
+                            </div>
+                            <div style="background: rgba(249, 248, 246, 0.15); padding: 1.25rem; border-radius: 8px; backdrop-filter: blur(10px);">
+                                <div style="font-size: 0.85rem; color: rgba(249, 248, 246, 0.8); margin-bottom: 0.5rem;">QUESTIONS</div>
+                                <div style="font-weight: 700; font-size: 1.2rem;">Direct & specific</div>
+                            </div>
+                            <div style="background: rgba(249, 248, 246, 0.15); padding: 1.25rem; border-radius: 8px; backdrop-filter: blur(10px);">
+                                <div style="font-size: 0.85rem; color: rgba(249, 248, 246, 0.8); margin-bottom: 0.5rem;">FEEDBACK</div>
+                                <div style="font-weight: 700; font-size: 1.2rem;">Guaranteed response</div>
+                            </div>
+                        </div>
+                        
+                        <a href="[YOUR_APPLICATION_FORM_URL]" id="final-apply-btn" style="display: inline-block; background: var(--primary-text); color: var(--primary); text-decoration: none; font-weight: 800; padding: 1rem 2rem; border-radius: 8px; margin-top: 1.5rem; font-size: 1.1rem; border: 2px solid var(--primary-text); transition: all 0.3s; position: relative; overflow: hidden; font-family: 'DM Sans', sans-serif; width: 100%; max-width: 300px;">
+                            <span style="position: relative; z-index: 2;">Apply via the Form</span>
+                            <div id="btn-hover-effect" style="position: absolute; top: 0; left: -100%; width: 100%; height: 100%; background: var(--accent); transition: left 0.4s;"></div>
+                        </a>
+                    </div>
+                </div>
+                
+                <div style="font-size: 1rem; color: var(--secondary-text); max-width: 500px; margin: 0 auto; line-height: 1.6; padding: 0 0.5rem;">
+                    <p>You will be taken directly to the application form. Expect to answer direct questions about your current work, challenges with consistency, and accountability tolerance.</p>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Final Note -->
+        <div style="text-align: center; padding: 3rem 1rem; border-top: 1px solid var(--border); color: var(--secondary-text); font-size: 0.9rem;">
+            <div>The Accountability Engine — A filter for commitment, not a pitch for hype.</div>
+        </div>
+    </div>
+
+    <script>
+        // Define scroll functions at the top - GLOBALLY AVAILABLE
+        function scrollToSection(sectionId) {
+            console.log("Scrolling to:", sectionId);
+            const element = document.getElementById(sectionId);
+            if (element) {
+                const offset = 70;
+                const elementPosition = element.getBoundingClientRect().top;
+                const offsetPosition = elementPosition + window.pageYOffset - offset;
+                
+                window.scrollTo({
+                    top: offsetPosition,
+                    behavior: 'smooth'
+                });
+                
+                // Close mobile menu if open
+                closeMobileMenu();
+            }
+        }
+        
+        function scrollToNextSection() {
+            console.log("Scrolling to next section");
+            const sections = document.querySelectorAll('section');
+            const currentScroll = window.pageYOffset;
+            
+            for (let i = 0; i < sections.length; i++) {
+                const sectionTop = sections[i].offsetTop - 80;
+                
+                if (sectionTop > currentScroll) {
+                    window.scrollTo({
+                        top: sectionTop,
+                        behavior: 'smooth'
+                    });
+                    break;
+                }
+            }
+        }
+        
+        function scrollToTop() {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        }
+        
+        // Mobile menu functions
+        function toggleMobileMenu() {
+            const nav = document.getElementById('mainNav');
+            const body = document.body;
+            
+            nav.classList.toggle('active');
+            body.classList.toggle('no-scroll');
+        }
+        
+        function closeMobileMenu() {
+            const nav = document.getElementById('mainNav');
+            const body = document.body;
+            
+            nav.classList.remove('active');
+            body.classList.remove('no-scroll');
+        }
+        
+        // Initialize everything when DOM is loaded
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log("DOM loaded, setting up event listeners");
+            
+            // Mobile menu toggle
+            document.getElementById('mobileNavToggle').addEventListener('click', toggleMobileMenu);
+            
+            // Close mobile menu when clicking outside
+            document.addEventListener('click', function(event) {
+                const nav = document.getElementById('mainNav');
+                const toggle = document.getElementById('mobileNavToggle');
+                
+                if (nav.classList.contains('active') && 
+                    !nav.contains(event.target) && 
+                    !toggle.contains(event.target)) {
+                    closeMobileMenu();
+                }
+            });
+            
+            // Set up button event listeners
+            document.getElementById('btn-problem').addEventListener('click', function() {
+                scrollToSection('problem');
+            });
+            
+            document.getElementById('btn-apply-jump').addEventListener('click', function() {
+                scrollToSection('apply');
+            });
+            
+            document.getElementById('btn-community').addEventListener('click', function() {
+                scrollToSection('community');
+            });
+            
+            document.getElementById('btn-promises').addEventListener('click', function() {
+                scrollToSection('promises');
+            });
+            
+            document.getElementById('btn-for').addEventListener('click', function() {
+                scrollToSection('for');
+            });
+            
+            document.getElementById('btn-founder').addEventListener('click', function() {
+                scrollToSection('founder');
+            });
+            
+            document.getElementById('btn-feel').addEventListener('click', function() {
+                scrollToSection('feel');
+            });
+            
+            document.getElementById('btn-commitment').addEventListener('click', function() {
+                scrollToSection('commitment');
+            });
+            
+            document.getElementById('btn-selection').addEventListener('click', function() {
+                scrollToSection('selection');
+            });
+            
+            // Back to top button
+            document.getElementById('backToTop').addEventListener('click', scrollToTop);
+            
+            // Scroll indicator click
+            document.getElementById('scrollIndicator').addEventListener('click', scrollToNextSection);
+            
+            // Navigation links
+            document.querySelectorAll('nav a').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const href = this.getAttribute('href');
+                    if (href.startsWith('#')) {
+                        scrollToSection(href.substring(1));
+                    }
+                });
+            });
+            
+            // Set up hover effects
+            const heroCard = document.getElementById('hero-card');
+            if (heroCard) {
+                heroCard.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateX(5px)';
+                    this.style.boxShadow = '0 8px 24px rgba(0,0,0,0.06)';
+                });
+                
+                heroCard.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateX(0)';
+                    this.style.boxShadow = 'none';
+                });
+            }
+            
+            // Community cards hover
+            const communityYesCard = document.getElementById('community-yes-card');
+            const communityNoCard = document.getElementById('community-no-card');
+            
+            if (communityYesCard) {
+                communityYesCard.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-5px)';
+                    this.style.boxShadow = '0 12px 30px rgba(0,0,0,0.06)';
+                });
+                
+                communityYesCard.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0)';
+                    this.style.boxShadow = 'none';
+                });
+            }
+            
+            if (communityNoCard) {
+                communityNoCard.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-5px)';
+                    this.style.boxShadow = '0 12px 30px rgba(0,0,0,0.06)';
+                });
+                
+                communityNoCard.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0)';
+                    this.style.boxShadow = 'none';
+                });
+            }
+            
+            // Promise cards hover
+            document.querySelectorAll('.promise-card').forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-3px)';
+                    this.style.boxShadow = '0 8px 20px rgba(0,0,0,0.04)';
+                    this.style.borderColor = 'var(--primary)';
+                });
+                
+                card.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0)';
+                    this.style.boxShadow = 'none';
+                    this.style.borderColor = 'var(--border)';
+                });
+            });
+            
+            // For cards hover
+            document.querySelectorAll('.for-card').forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-5px)';
+                    this.style.boxShadow = '0 12px 30px rgba(0,0,0,0.06)';
+                });
+                
+                card.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0)';
+                    this.style.boxShadow = 'none';
+                });
+            });
+            
+            // Three column cards hover
+            document.querySelectorAll('.column-card').forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-5px)';
+                    this.style.boxShadow = '0 8px 20px rgba(0,0,0,0.06)';
+                });
+                
+                card.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0)';
+                    this.style.boxShadow = 'none';
+                });
+            });
+            
+            // Commitment highlight hover
+            const commitmentHighlight = document.getElementById('commitment-highlight');
+            if (commitmentHighlight) {
+                commitmentHighlight.addEventListener('mouseenter', function() {
+                    this.style.boxShadow = '0 8px 25px rgba(82, 122, 102, 0.15)';
+                });
+                
+                commitmentHighlight.addEventListener('mouseleave', function() {
+                    this.style.boxShadow = 'none';
+                });
+            }
+            
+            // Selection steps hover
+            const selectionStep1 = document.getElementById('selection-step1');
+            const selectionStep2 = document.getElementById('selection-step2');
+            
+            if (selectionStep1) {
+                selectionStep1.addEventListener('mouseenter', function() {
+                    this.style.backgroundColor = 'var(--secondary)';
+                });
+                
+                selectionStep1.addEventListener('mouseleave', function() {
+                    this.style.backgroundColor = '';
+                });
+            }
+            
+            if (selectionStep2) {
+                selectionStep2.addEventListener('mouseenter', function() {
+                    this.style.backgroundColor = 'var(--secondary)';
+                });
+                
+                selectionStep2.addEventListener('mouseleave', function() {
+                    this.style.backgroundColor = '';
+                });
+            }
+            
+            // Final apply button hover
+            const finalApplyBtn = document.getElementById('final-apply-btn');
+            const btnHoverEffect = document.getElementById('btn-hover-effect');
+            
+            if (finalApplyBtn && btnHoverEffect) {
+                finalApplyBtn.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-3px)';
+                    this.style.boxShadow = '0 10px 25px rgba(0,0,0,0.1)';
+                    btnHoverEffect.style.left = '0';
+                });
+                
+                finalApplyBtn.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0)';
+                    this.style.boxShadow = 'none';
+                    btnHoverEffect.style.left = '-100%';
+                });
+            }
+            
+            // Flip card click
+            const flipCard = document.querySelector('.flip-card');
+            if (flipCard) {
+                flipCard.addEventListener('click', function() {
+                    this.querySelector('.flip-card-inner').style.transform = 'rotateY(180deg)';
+                });
+            }
+            
+            // Scroll progress and animations
+            window.addEventListener('scroll', function() {
+                const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+                const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+                const scrolled = (winScroll / height) * 100;
+                
+                // Progress indicator
+                const progressIndicator = document.getElementById('progressIndicator');
+                if (progressIndicator) {
+                    progressIndicator.style.width = scrolled + '%';
+                }
+                
+                // Show/hide desktop navigation (only on larger screens)
+                const nav = document.getElementById('mainNav');
+                const mobileToggle = document.getElementById('mobileNavToggle');
+                const isMobile = window.innerWidth <= 768;
+                
+                if (!isMobile) {
+                    if (nav) {
+                        if (winScroll > 200) {
+                            nav.style.opacity = '1';
+                            nav.style.transform = 'translateY(0)';
+                        } else {
+                            nav.style.opacity = '0';
+                            nav.style.transform = 'translateY(-20px)';
+                        }
+                    }
+                } else {
+                    // On mobile, show/hide mobile toggle button
+                    if (mobileToggle) {
+                        if (winScroll > 100) {
+                            mobileToggle.style.opacity = '1';
+                            mobileToggle.style.transform = 'translateY(0)';
+                        } else {
+                            mobileToggle.style.opacity = '1'; // Always visible on mobile
+                            mobileToggle.style.transform = 'translateY(0)';
+                        }
+                    }
+                }
+                
+                // Show/hide scroll indicator
+                const scrollIndicator = document.getElementById('scrollIndicator');
+                if (scrollIndicator) {
+                    if (winScroll < 100) {
+                        scrollIndicator.style.display = 'flex';
+                    } else if (winScroll > height - 200) {
+                        scrollIndicator.style.display = 'none';
+                    } else {
+                        scrollIndicator.style.display = 'flex';
+                    }
+                }
+                
+                // Show/hide back to top button
+                const backToTop = document.getElementById('backToTop');
+                if (backToTop) {
+                    if (winScroll > 500) {
+                        backToTop.classList.add('visible');
+                    } else {
+                        backToTop.classList.remove('visible');
+                    }
+                }
+                
+                // Animate sections on scroll
+                const sections = document.querySelectorAll('.content-section');
+                sections.forEach(section => {
+                    const sectionTop = section.getBoundingClientRect().top;
+                    if (sectionTop < window.innerHeight * 0.75) {
+                        section.classList.add('visible');
+                    }
+                });
+            });
+            
+            // Initialize section visibility - show first section immediately
+            const problemSection = document.getElementById('problem');
+            if (problemSection) {
+                problemSection.classList.add('visible');
+            }
+            
+            // Force a small delay to ensure CSS transitions work
+            setTimeout(() => {
+                const heroSection = document.getElementById('hero');
+                if (heroSection) {
+                    heroSection.style.opacity = '1';
+                }
+            }, 100);
+            
+            // Handle window resize
+            let resizeTimer;
+            window.addEventListener('resize', function() {
+                clearTimeout(resizeTimer);
+                resizeTimer = setTimeout(function() {
+                    // Close mobile menu on resize to desktop
+                    if (window.innerWidth > 768) {
+                        closeMobileMenu();
+                    }
+                }, 250);
+            });
+            
+            console.log("All event listeners set up successfully");
+        });
+        
+        // Make functions available globally for any inline handlers
+        window.scrollToSection = scrollToSection;
+        window.scrollToNextSection = scrollToNextSection;
+        window.scrollToTop = scrollToTop;
+        window.toggleMobileMenu = toggleMobileMenu;
+        window.closeMobileMenu = closeMobileMenu;
+    </script>
+</body>
+</html>
