@@ -183,6 +183,7 @@
             box-shadow: 0 8px 25px rgba(82, 122, 102, 0.15);
         }
         
+        /* FIXED: Flip Card Styles */
         .flip-card {
             width: 100%;
             height: 240px;
@@ -196,10 +197,10 @@
             width: 100%;
             height: 100%;
             transform-style: preserve-3d;
-            transition: transform 0.8s;
+            transition: transform 0.6s;
         }
         
-        .flip-card:hover .flip-card-inner {
+        .flip-card.flipped .flip-card-inner {
             transform: rotateY(180deg);
         }
         
@@ -213,6 +214,7 @@
             flex-direction: column;
             justify-content: center;
             padding: 1.5rem;
+            box-sizing: border-box;
         }
         
         .flip-card-front {
@@ -225,6 +227,25 @@
             background: var(--primary);
             color: var(--primary-text);
             transform: rotateY(180deg);
+        }
+        
+        /* Consistent font sizes for flip card content */
+        .flip-card-title {
+            font-size: 1.5rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            font-family: 'Crimson Pro', serif;
+            line-height: 1.2;
+        }
+        
+        .flip-card-content {
+            font-size: 1.1rem;
+            line-height: 1.5;
+        }
+        
+        .flip-card-hint {
+            margin-top: 1rem;
+            font-size: 0.85rem;
         }
         
         .btn-primary {
@@ -543,7 +564,23 @@
             }
             
             .flip-card {
-                height: 220px;
+                height: 250px; /* Slightly taller for mobile */
+            }
+            
+            /* Consistent font sizes for flip card on mobile */
+            .flip-card-title {
+                font-size: 1.3rem;
+                margin-bottom: 0.75rem;
+            }
+            
+            .flip-card-content {
+                font-size: 1.05rem;
+                line-height: 1.4;
+            }
+            
+            .flip-card-hint {
+                font-size: 0.8rem;
+                margin-top: 0.75rem;
             }
             
             .interactive-card,
@@ -625,22 +662,19 @@
             }
             
             .flip-card {
-                height: 200px;
+                height: 240px;
             }
             
-            .flip-card-front, 
-            .flip-card-back {
-                padding: 1rem;
+            .flip-card-title {
+                font-size: 1.2rem;
             }
             
-            .flip-card-front div:first-child,
-            .flip-card-back div:first-child {
-                font-size: 1.5rem;
-            }
-            
-            .flip-card-front div:nth-child(2),
-            .flip-card-back div:nth-child(2) {
+            .flip-card-content {
                 font-size: 1rem;
+            }
+            
+            .flip-card-hint {
+                font-size: 0.75rem;
             }
         }
         
@@ -733,24 +767,26 @@
             </p>
             
             <div style="display: flex; flex-direction: column; gap: 1.5rem; margin: 2rem 0;">
-                <div class="flip-card">
+                <!-- FIXED: Flip Card with toggle functionality -->
+                <div class="flip-card" id="assumptionRealityCard">
                     <div class="flip-card-inner">
                         <div class="flip-card-front">
-                            <div style="font-size: 1.5rem; font-weight: 800; color: var(--accent-text); margin-bottom: 1rem; font-family: 'Crimson Pro', serif;">The Assumption</div>
-                            <div style="font-size: 1.1rem; line-height: 1.5; color: var(--secondary-text);">
+                            <div class="flip-card-title" style="color: var(--accent-text);">The Assumption</div>
+                            <div class="flip-card-content" style="color: var(--secondary-text);">
                                 <div>Not enough knowledge</div>
                                 <div>Not enough ideas</div>
                                 <div>Not enough motivation</div>
                             </div>
-                            <div style="margin-top: 1rem; font-size: 0.85rem; color: var(--accent-text);">(Tap to reveal reality)</div>
+                            <div class="flip-card-hint" style="color: var(--accent-text);">(Tap to reveal reality)</div>
                         </div>
                         <div class="flip-card-back">
-                            <div style="font-size: 1.5rem; font-weight: 800; color: var(--primary-text); margin-bottom: 1rem; font-family: 'Crimson Pro', serif;">The Reality</div>
-                            <div style="font-size: 1.1rem; line-height: 1.5;">
+                            <div class="flip-card-title" style="color: var(--primary-text);">The Reality</div>
+                            <div class="flip-card-content">
                                 <div>Absence of structure</div>
                                 <div>Absence of social context</div>
                                 <div>Execution isn't the default</div>
                             </div>
+                            <div class="flip-card-hint" style="color: rgba(249, 248, 246, 0.8);">(Tap to go back)</div>
                         </div>
                     </div>
                 </div>
@@ -905,17 +941,17 @@
                 <div class="for-card">
                     <div style="position: absolute; top: 0; left: 0; width: 100%; height: 5px; background: var(--primary);"></div>
                     <h3 style="color: var(--primary); margin-top: 0; margin-bottom: 1.25rem; font-size: 1.3rem;">Who This Is For</h3>
-                    <p style="margin-bottom: 1.25rem; font-size: 1.05rem; color: var(--secondary-text);">This community is for you if:</p>
+                    <p style="margin-bottom: 1.25rem; font-size: 1.05rem; color: var(--secondary-text);">This community is for me if:</p>
                     <ul style="margin-bottom: 1.25rem; font-size: 1.05rem; color: var(--secondary-text);">
-                        <li>You've already started a project</li>
-                        <li>You know inconsistency is your bottleneck</li>
-                        <li>You're willing to be seen when progress is messy</li>
-                        <li>You can show up even when motivation drops</li>
-                        <li>You're open to structure and clear rules</li>
+                        <li>I've already started a project</li>
+                        <li>I know inconsistency is my bottleneck</li>
+                        <li>I'm willing to be seen when progress is messy</li>
+                        <li>I can show up even when motivation drops</li>
+                        <li>I'm open to structure and clear rules</li>
                     </ul>
                     <div style="background: var(--accent); padding: 1.25rem; border-radius: 8px; margin-top: 1rem;">
                         <p style="font-weight: 700; color: var(--primary); margin: 0; font-size: 1.05rem; font-family: 'DM Sans', sans-serif;">
-                            You don't need to be confident. You do need to be honest.
+                            You don't need to be confident. You need to be honest.
                         </p>
                     </div>
                 </div>
@@ -940,7 +976,7 @@
             
             <div style="text-align: center; margin-top: 2.5rem;">
                 <button id="btn-founder" class="btn-primary" style="display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0 auto;">
-                    <span>Learn About the Founder's Role</span>
+                    <span>Learn About the Coordinator's Role</span>
                     <span>→</span>
                 </button>
             </div>
@@ -948,19 +984,19 @@
         
         <!-- Founder's Role -->
         <section id="founder" class="content-section">
-            <h2 style="text-align: center; margin-bottom: 2.5rem; color: var(--primary); padding: 0 0.5rem;">The Founder's Role In This Community</h2>
+            <h2 style="text-align: center; margin-bottom: 2.5rem; color: var(--primary); padding: 0 0.5rem;">The Coordinator's Role In This Community</h2>
             
             <div style="max-width: 700px; margin: 0 auto;">
                 <div style="text-align: center; margin-bottom: 2.5rem; padding: 0 0.5rem;">
                     <p style="font-size: 1.1rem; color: var(--secondary-text);">
-                        I am the operator of the accountability system, not a traditional community leader.
+                        The Coordinator is the operator of the accountability system, not a traditional community leader.
                     </p>
                 </div>
                 
                 <div style="display: flex; flex-direction: column; gap: 1.5rem; margin-bottom: 2.5rem;">
                     <div class="interactive-card">
                         <div style="position: absolute; top: 0; left: 0; width: 100%; height: 5px; background: var(--primary);"></div>
-                        <h3 style="color: var(--primary); margin-top: 0; margin-bottom: 1.25rem; font-size: 1.3rem;">I Am:</h3>
+                        <h3 style="color: var(--primary); margin-top: 0; margin-bottom: 1.25rem; font-size: 1.3rem;">The Coordinator Is:</h3>
                         <ul style="margin-bottom: 1.25rem; font-size: 1.05rem; color: var(--secondary-text);">
                             <li>The enforcer of structure and rules</li>
                             <li>The operator of the accountability system</li>
@@ -968,13 +1004,13 @@
                             <li>A participant inside the system</li>
                         </ul>
                         <div style="background: var(--accent); padding: 1rem; border-radius: 8px; font-style: italic; color: var(--accent-text);">
-                            I participate inside the system, but I am not the center of it.
+                            The Coordinator participates inside the system, but is not the center of it.
                         </div>
                     </div>
                     
                     <div class="interactive-card">
                         <div style="position: absolute; top: 0; left: 0; width: 100%; height: 5px; background: var(--accent-text);"></div>
-                        <h3 style="color: var(--accent-text); margin-top: 0; margin-bottom: 1.25rem; font-size: 1.3rem;">I Am Not:</h3>
+                        <h3 style="color: var(--accent-text); margin-top: 0; margin-bottom: 1.25rem; font-size: 1.3rem;">The Coordinator Is Not:</h3>
                         <ul style="margin-bottom: 1.25rem; font-size: 1.05rem; color: var(--secondary-text);">
                             <li>A motivator or hype person</li>
                             <li>A coach on demand</li>
@@ -982,7 +1018,7 @@
                             <li>An emotional support layer</li>
                         </ul>
                         <div style="background: var(--secondary); padding: 1rem; border-radius: 8px; font-style: italic; color: var(--secondary-text);">
-                            The system does the work. I protect it.
+                            The system does the work. The Coordinator protects it.
                         </div>
                     </div>
                 </div>
@@ -1003,7 +1039,7 @@
             <div style="max-width: 700px; margin: 0 auto;">
                 <div style="text-align: center; margin-bottom: 2.5rem; padding: 0 0.5rem;">
                     <p style="font-size: 1.2rem; font-style: italic; color: var(--secondary-text); line-height: 1.6; font-family: 'Crimson Pro', serif;">
-                        "This is a calm, focused environment built for people who are trying to build something alongside real life."
+                        "This is a calm, focused environment built for people who are trying to build something alongside their current life."
                     </p>
                 </div>
                 
@@ -1171,7 +1207,7 @@
                             </div>
                         </div>
                         
-                        <a href="[YOUR_APPLICATION_FORM_URL]" id="final-apply-btn" style="display: inline-block; background: var(--primary-text); color: var(--primary); text-decoration: none; font-weight: 800; padding: 1rem 2rem; border-radius: 8px; margin-top: 1.5rem; font-size: 1.1rem; border: 2px solid var(--primary-text); transition: all 0.3s; position: relative; overflow: hidden; font-family: 'DM Sans', sans-serif; width: 100%; max-width: 300px;">
+                        <a href="https://forms.gle/FJr8DWpSiTyWbMbC9" id="final-apply-btn" style="display: inline-block; background: var(--primary-text); color: var(--primary); text-decoration: none; font-weight: 800; padding: 1rem 2rem; border-radius: 8px; margin-top: 1.5rem; font-size: 1.1rem; border: 2px solid var(--primary-text); transition: all 0.3s; position: relative; overflow: hidden; font-family: 'DM Sans', sans-serif; width: 100%; max-width: 300px;">
                             <span style="position: relative; z-index: 2;">Apply via the Form</span>
                             <div id="btn-hover-effect" style="position: absolute; top: 0; left: -100%; width: 100%; height: 100%; background: var(--accent); transition: left 0.4s;"></div>
                         </a>
@@ -1252,6 +1288,25 @@
             body.classList.remove('no-scroll');
         }
         
+        // FIXED: Flip card toggle function
+        function toggleFlipCard() {
+            const flipCard = document.getElementById('assumptionRealityCard');
+            flipCard.classList.toggle('flipped');
+            
+            // Update hint text
+            const isFlipped = flipCard.classList.contains('flipped');
+            const frontHint = flipCard.querySelector('.flip-card-front .flip-card-hint');
+            const backHint = flipCard.querySelector('.flip-card-back .flip-card-hint');
+            
+            if (isFlipped) {
+                if (frontHint) frontHint.textContent = '(Tap to go back)';
+                if (backHint) backHint.textContent = '(Tap to go back)';
+            } else {
+                if (frontHint) frontHint.textContent = '(Tap to reveal reality)';
+                if (backHint) backHint.textContent = '(Tap to reveal reality)';
+            }
+        }
+        
         // Initialize everything when DOM is loaded
         document.addEventListener('DOMContentLoaded', function() {
             console.log("DOM loaded, setting up event listeners");
@@ -1270,6 +1325,12 @@
                     closeMobileMenu();
                 }
             });
+            
+            // FIXED: Flip card click event
+            const flipCard = document.getElementById('assumptionRealityCard');
+            if (flipCard) {
+                flipCard.addEventListener('click', toggleFlipCard);
+            }
             
             // Set up button event listeners
             document.getElementById('btn-problem').addEventListener('click', function() {
@@ -1462,14 +1523,6 @@
                 });
             }
             
-            // Flip card click
-            const flipCard = document.querySelector('.flip-card');
-            if (flipCard) {
-                flipCard.addEventListener('click', function() {
-                    this.querySelector('.flip-card-inner').style.transform = 'rotateY(180deg)';
-                });
-            }
-            
             // Scroll progress and animations
             window.addEventListener('scroll', function() {
                 const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
@@ -1577,6 +1630,7 @@
         window.scrollToTop = scrollToTop;
         window.toggleMobileMenu = toggleMobileMenu;
         window.closeMobileMenu = closeMobileMenu;
+        window.toggleFlipCard = toggleFlipCard;
     </script>
 </body>
 </html>
