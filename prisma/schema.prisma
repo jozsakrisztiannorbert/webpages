@@ -1,0 +1,48 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum VehicleStatus {
+  available
+  reserved
+  sold
+}
+
+model Vehicle {
+  id           String        @id @default(cuid())
+  make         String
+  model        String
+  trim         String?
+  year         Int
+  price        Int
+  mileage      Int
+  fuel         String
+  transmission String
+  bodyType     String
+  engine       String?
+  power        String?
+  color        String?
+  description  String
+  features     Json
+  images       Json
+  status       VehicleStatus @default(available)
+  createdAt    DateTime      @default(now())
+  leads        Lead[]
+}
+
+model Lead {
+  id         String   @id @default(cuid())
+  createdAt  DateTime @default(now())
+  name       String
+  phone      String
+  email      String?
+  message    String
+  sourcePage String
+  vehicleId  String?
+  vehicle    Vehicle? @relation(fields: [vehicleId], references: [id], onDelete: SetNull)
+}

@@ -1,0 +1,15 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --primary-color: #0f766e;
+}
+
+body {
+  @apply bg-slate-50 text-slate-900;
+}
+
+.container-pad {
+  @apply mx-auto max-w-6xl px-4;
+}
